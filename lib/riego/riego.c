@@ -18,10 +18,10 @@ el primer caso o la temperatura correspondientemente.
 #include "riego.h"
 #include "stm32f103xb.h"
 
-int temp_high = 0;
-int luz_low = 0;
+volatile int temp_high = 0;
+volatile int luz_low = 0;
 
-void temp(agricultura_t* s){
+int temp(agricultura_t* s){
     RCC -> APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_AFIOEN;
 
     s->temperatura -> CRL &=~ (0xF<<(s->sensor_t)*4);
@@ -33,6 +33,8 @@ void temp(agricultura_t* s){
 
     NVIC_EnableIRQ(EXTI0_IRQn);
     NVIC_SetPriority(EXTI0_IRQn,0);
+
+    return temp_high;
 }
 void EXTI0_IRQHandler(){
     if(EXTI -> PR&(1<<ST)){
@@ -41,7 +43,7 @@ void EXTI0_IRQHandler(){
     }
 }
 
-void luz (agricultura_t* s){
+int luz (agricultura_t* s){
     RCC -> APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_AFIOEN;
 
     s->luz -> CRL &=~ (0xF<<(s->sensor_l)*4);
@@ -53,6 +55,8 @@ void luz (agricultura_t* s){
 
     NVIC_EnableIRQ(EXTI1_IRQn);
     NVIC_SetPriority(EXTI1_IRQn,1);
+
+    return luz_low;
 }
 void EXTI1_IRQHandler(){
     if(EXTI -> PR&(1<<SL)){
@@ -60,17 +64,4 @@ void EXTI1_IRQHandler(){
         luz_low = 1;
 
     }
-}
-
-void logica (agricultura_t* s){
-    RCC -> APB2ENR |= RCC_APB2ENR_IOPBEN;
-    
-    s->ventilador -> CRL &=~ (0xF<<(s->pin_vent)*4);
-    s->ventilador -> CRL |=  (0x1<<(s->pin_vent)*4);
-
-    s->led -> CRL &=~ (0xF<<(s->pin_led)*4);
-    s->led -> CRL &=~ (0x1<<(s->pin_led)*4);
-
-    if(temp_high) s->ventilador -> BSRR |= (1<<(s->pin_vent));
-    if(luz_low) s->led -> BSRR |= (1<<(s->pin_led));
 }

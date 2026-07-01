@@ -15,3 +15,21 @@ Determine el tipo de estructura de datos que ingresará por las funciones. UNO S
 En síntesis deberán sensar los estados de la luz o de la temperatura sólo cuando se los detecte para luego accionar tanto el led en
 el primer caso o la temperatura correspondientemente.
 */
+
+#include "riego.h"
+agricultura_t sistema;
+int main (){
+    RCC -> APB2ENR |= RCC_APB2ENR_IOPBEN;
+
+    GPIOB -> CRL &=~ (0xF<<(0)*4);
+    GPIOB -> CRL |=  (0x1<<(0)*4);
+
+    GPIOB -> CRL &=~ (0xF<<(1)*4);
+    GPIOB -> CRL |=  (0x1<<(1)*4);
+
+    while (1){
+        if(temp(&sistema)) GPIOB -> BSRR |= (1<<0);
+        if(luz(&sistema))  GPIOB -> BSRR |= (1<<1);
+    }
+
+}

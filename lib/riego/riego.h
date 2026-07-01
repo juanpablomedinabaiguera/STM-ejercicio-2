@@ -39,9 +39,7 @@ typedef struct{
 
 }agricultura_t;
 
-void temp(agricultura_t*);
-void luz(agricultura_t*);
-void logica(agricultura_t*);
-
+int temp(agricultura_t*);
+int luz(agricultura_t*);
 
 #endif
