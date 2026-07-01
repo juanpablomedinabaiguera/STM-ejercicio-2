@@ -17,7 +17,10 @@ el primer caso o la temperatura correspondientemente.
 */
 
 #include "riego.h"
+#include "delay.h"
+
 agricultura_t sistema;
+
 int main (){
     RCC -> APB2ENR |= RCC_APB2ENR_IOPBEN;
 
@@ -28,8 +31,11 @@ int main (){
     GPIOB -> CRL |=  (0x1<<(1)*4);
 
     while (1){
-        if(temp(&sistema)) GPIOB -> BSRR |= (1<<0);
+        if(temp(&sistema)){
+             GPIOB -> BSRR |= (1<<0);
+             delay(10000);
+             GPIOB -> BSRR |= (1<<(0+16));
         if(luz(&sistema))  GPIOB -> BSRR |= (1<<1);
+        }
     }
-
 }
